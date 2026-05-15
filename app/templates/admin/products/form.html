@@ -1,0 +1,137 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Edit' if product else 'New' }} Product{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin.products') }}" class="text-decoration-none">Products</a></li>
+  <li class="breadcrumb-item active">{{ 'Edit' if product else 'New' }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">{{ 'Edit Product' if product else 'New Product' }}</h4>
+  <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary rounded-pill px-4">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="name"
+                 value="{{ product.name if product else '' }}" required/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea class="form-control" name="description" rows="4">{{ product.description if product else '' }}</textarea>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Price (USD) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" class="form-control" name="price" step="0.01" min="0"
+                     value="{{ product.price if product else '' }}" required/>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Stock Quantity</label>
+            <input type="number" class="form-control" name="stock" min="0"
+                   value="{{ product.stock if product else 0 }}"/>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category</label>
+          <select class="form-select" name="category_id">
+            <option value="">-- No Category --</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {{ 'selected' if product and product.category_id == cat.id }}>
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Product Image</label>
+          <input type="file" class="form-control" name="image_file" accept="image/*"
+                 id="imgFileInput" onchange="previewUpload(this)"/>
+          <div class="form-text">Upload will auto-generate Small (150×150), Medium (400×400), and Original sizes.</div>
+
+          {% if product and product.image_url %}
+            <div class="mt-2 d-flex gap-3 flex-wrap align-items-end" id="currentImages">
+              <div class="text-center">
+                <img src="{{ url_for('static', filename=product.image_small) if product.image_small else '' }}"
+                     class="rounded-2 border" style="width:60px;height:60px;object-fit:cover"/>
+                <div class="small text-muted mt-1">Small</div>
+              </div>
+              <div class="text-center">
+                <img src="{{ url_for('static', filename=product.image_medium) if product.image_medium else '' }}"
+                     class="rounded-2 border" style="width:80px;height:80px;object-fit:cover"/>
+                <div class="small text-muted mt-1">Medium</div>
+              </div>
+              <div class="text-center">
+                <img src="{{ url_for('static', filename=product.image_original) if product.image_original else '' }}"
+                     class="rounded-2 border" style="width:100px;height:100px;object-fit:cover"/>
+                <div class="small text-muted mt-1">Original</div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div id="uploadPreview" class="mt-2" style="display:none">
+            <img id="previewImg" src="" class="rounded-3 shadow-sm" style="max-height:160px;object-fit:cover"/>
+            <div class="small text-muted mt-1">New upload preview</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger rounded-pill px-5 py-2 fw-semibold">
+            {{ 'Save Changes' if product else 'Create Product' }}
+          </button>
+          <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if product %}
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h6 class="fw-bold mb-3">Product Info</h6>
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-muted">ID</span><span class="fw-semibold">#{{ product.id }}</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-muted">Status</span>
+        <span class="badge {{ 'bg-success-subtle text-success' if product.is_active else 'bg-secondary-subtle text-secondary' }} rounded-pill">
+          {{ 'Active' if product.is_active else 'Inactive' }}
+        </span>
+      </div>
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-muted">Created</span>
+        <span>{{ product.created_at.strftime('%b %d, %Y') }}</span>
+      </div>
+      <hr/>
+      <a href="{{ url_for('admin.product_detail', product_id=product.id) }}"
+         class="btn btn-sm btn-outline-dark rounded-pill w-100">
+        <i class="bi bi-bar-chart me-1"></i>View Stock Logs
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewUpload(input){
+  const wrap=document.getElementById('uploadPreview');
+  const img=document.getElementById('previewImg');
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{img.src=e.target.result;wrap.style.display='block';};
+    r.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

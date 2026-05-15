@@ -1,0 +1,88 @@
+{% extends 'admin/base.html' %}
+{% block title %}Customer – {{ customer.name }}{% endblock %}
+{% block breadcrumb %}
+  <li class="breadcrumb-item"><a href="{{ url_for('admin.customers') }}" class="text-decoration-none">Customers</a></li>
+  <li class="breadcrumb-item active">{{ customer.name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">{{ customer.name }}</h4>
+  <div class="d-flex gap-2">
+    <form action="{{ url_for('admin.toggle_customer', customer_id=customer.id) }}" method="POST">
+      <button class="btn {{ 'btn-outline-danger' if customer.is_active else 'btn-outline-success' }} rounded-pill px-4">
+        {{ 'Deactivate' if customer.is_active else 'Activate' }}
+      </button>
+    </form>
+    <a href="{{ url_for('admin.customers') }}" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="text-center mb-3">
+        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold mx-auto"
+             style="width:64px;height:64px;font-size:1.5rem">{{ customer.name[0].upper() }}</div>
+      </div>
+      <h5 class="fw-bold text-center">{{ customer.name }}</h5>
+      <p class="text-muted text-center small mb-3">{{ customer.email }}</p>
+      {% for label, value in [
+        ('Phone', customer.phone or '—'),
+        ('Address', customer.address or '—'),
+        ('Joined', customer.created_at.strftime('%b %d, %Y')),
+        ('Status', 'Active' if customer.is_active else 'Inactive'),
+        ('Total Orders', orders|length),
+      ] %}
+      <div class="d-flex justify-content-between small border-bottom pb-2 mb-2">
+        <span class="text-muted">{{ label }}</span>
+        <span class="fw-semibold">{{ value }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white px-4 py-3">
+        <h6 class="fw-bold mb-0">Order History ({{ orders|length }})</h6>
+      </div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="px-4 py-3">Order</th>
+              <th class="text-center">Items</th>
+              <th class="text-end">Total</th>
+              <th class="text-center">Status</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="px-4 py-3">
+                <span class="fw-semibold">#{{ o.id }}</span>
+                <div class="small text-muted">{{ o.created_at.strftime('%b %d, %Y') }}</div>
+              </td>
+              <td class="text-center">{{ o.items|length }}</td>
+              <td class="text-end fw-semibold text-danger">${{ "%.2f"|format(o.total_price) }}</td>
+              <td class="text-center">
+                <span class="badge badge-status-{{ o.status }} px-2 py-1 rounded-pill text-capitalize small">
+                  {{ o.status }}
+                </span>
+              </td>
+              <td class="text-center">
+                <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-light rounded-pill">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center py-3 text-muted">No orders.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

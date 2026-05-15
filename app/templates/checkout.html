@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Checkout – ShopKH{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="font-display fw-bold mb-5"><i class="bi bi-bag-check me-2 text-danger"></i>Checkout</h2>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <!-- Order Summary -->
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white border-0 px-4 py-3">
+          <h5 class="fw-bold mb-0">Order Summary</h5>
+        </div>
+        <div class="card-body p-0">
+          <table class="table mb-0 align-middle">
+            <tbody>
+              {% for item in items %}
+              <tr>
+                <td class="px-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    {% if item.product.image_url %}
+                      <img src="{{ url_for('static', filename=item.product.image_small) if item.product.image_small else item.product.image_url }}"
+                           class="rounded-2" style="width:48px;height:48px;object-fit:cover"/>
+                    {% else %}
+                      <div class="rounded-2 bg-light d-flex align-items-center justify-content-center" style="width:48px;height:48px">
+                        <i class="bi bi-image text-muted small"></i>
+                      </div>
+                    {% endif %}
+                    <div>
+                      <div class="fw-semibold">{{ item.product.name }}</div>
+                      <div class="small text-muted">Qty: {{ item.quantity }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end px-4 fw-semibold text-danger">${{ "%.2f"|format(item.subtotal()) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="card-footer bg-white border-top px-4 py-3">
+          <div class="d-flex justify-content-between text-muted small mb-1">
+            <span>Subtotal</span><span>${{ "%.2f"|format(total) }}</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Shipping</span><span class="text-success">Free</span>
+          </div>
+          <div class="d-flex justify-content-between fw-bold fs-5">
+            <span>Total</span>
+            <span class="text-danger">${{ "%.2f"|format(total) }}</span>
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('cart.view') }}" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
+        <i class="bi bi-pencil me-1"></i>Edit Cart
+      </a>
+    </div>
+
+    <div class="col-lg-5">
+      <form action="{{ url_for('orders.checkout') }}" method="POST">
+        <!-- Shipping Details -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-truck me-2 text-danger"></i>Shipping Details</h5>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Full Name</label>
+            <input type="text" class="form-control" name="shipping_name"
+                   value="{{ current_user.name }}" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Phone</label>
+            <input type="tel" class="form-control" name="shipping_phone"
+                   value="{{ current_user.phone or '' }}" placeholder="012 345 678"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Delivery Address</label>
+            <textarea class="form-control" name="shipping_addr" rows="2"
+                      placeholder="Street, District, Province">{{ current_user.address or '' }}</textarea>
+          </div>
+          <div class="mb-0">
+            <label class="form-label fw-semibold small">Note (optional)</label>
+            <textarea class="form-control" name="note" rows="2" placeholder="Any special instructions..."></textarea>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-credit-card me-2 text-danger"></i>Payment Method</h5>
+          {% for key, label in payment_labels.items() %}
+          <div class="form-check mb-2 p-3 border rounded-3 {{ 'bg-danger-subtle border-danger' if loop.first else '' }}"
+               id="pm_wrap_{{ key }}">
+            <input class="form-check-input" type="radio" name="payment_method"
+                   value="{{ key }}" id="pm_{{ key }}"
+                   {% if loop.first %}checked{% endif %}
+                   onchange="highlightPayment()"/>
+            <label class="form-check-label fw-semibold ms-1" for="pm_{{ key }}">
+              {% if key == 'cod' %}<i class="bi bi-cash-coin me-1 text-success"></i>
+              {% elif key == 'card' %}<i class="bi bi-credit-card me-1 text-primary"></i>
+              {% elif key == 'bakong' %}<i class="bi bi-qr-code me-1 text-danger"></i>{% endif %}
+              {{ label }}
+            </label>
+            {% if key == 'bakong' %}
+              <div class="text-muted small mt-1">Scan QR code with your banking app (ABA, ACLEDA, Wing…)</div>
+            {% elif key == 'card' %}
+              <div class="text-muted small mt-1">Visa, Mastercard, AMEX</div>
+            {% else %}
+              <div class="text-muted small mt-1">Pay when you receive your order</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+            <span>You Pay:</span>
+            <span class="text-danger">${{ "%.2f"|format(total) }}</span>
+          </div>
+          <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 fw-semibold fs-5">
+            <i class="bi bi-bag-check me-2"></i>Place Order
+          </button>
+          <p class="text-center small text-muted mt-3 mb-0">
+            <i class="bi bi-shield-lock me-1"></i>Your order is protected
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function highlightPayment(){
+  document.querySelectorAll('[id^="pm_wrap_"]').forEach(w=>w.classList.remove('bg-danger-subtle','border-danger'));
+  const sel=document.querySelector('input[name="payment_method"]:checked');
+  if(sel) document.getElementById('pm_wrap_'+sel.value).classList.add('bg-danger-subtle','border-danger');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} – ShopKH{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <h2 class="font-display fw-bold mb-0"><i class="bi bi-receipt me-2 text-danger"></i>Order #{{ order.id }}</h2>
+    <a href="{{ url_for('orders.history') }}" class="btn btn-outline-dark rounded-pill px-4">
+      <i class="bi bi-arrow-left me-1"></i>All Orders
+    </a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white border-bottom px-4 py-3">
+          <h5 class="fw-bold mb-0">Items Ordered</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="px-4 py-3">Product</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Unit</th>
+                <th class="text-end px-4">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items %}
+              <tr>
+                <td class="px-4 py-3">
+                  <div class="d-flex align-items-center gap-3">
+                    {% if item.product.image_small %}
+                      <img src="{{ url_for('static', filename=item.product.image_small) }}"
+                           class="rounded-2" style="width:52px;height:52px;object-fit:cover"/>
+                    {% else %}
+                      <div class="rounded-2 bg-light d-flex align-items-center justify-content-center" style="width:52px;height:52px">
+                        <i class="bi bi-image text-muted"></i>
+                      </div>
+                    {% endif %}
+                    <span class="fw-semibold">{{ item.product.name }}</span>
+                  </div>
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">${{ "%.2f"|format(item.price) }}</td>
+                <td class="text-end px-4 fw-bold text-danger">${{ "%.2f"|format(item.subtotal()) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="3" class="text-end fw-bold px-4 py-3">Total</td>
+                <td class="text-end px-4 fw-bold text-danger fs-5">${{ "%.2f"|format(order.total_price) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <!-- Status card -->
+      {% set status_map={'pending':'warning','processing':'info','shipped':'primary','delivered':'success','cancelled':'danger'} %}
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+        <h6 class="fw-bold mb-3">Order Status</h6>
+        <span class="badge bg-{{ status_map.get(order.status,'secondary') }}-subtle
+                     text-{{ status_map.get(order.status,'secondary') }} px-3 py-2 rounded-pill fs-6 text-capitalize mb-3 d-inline-block">
+          {{ order.status }}
+        </span>
+        {% set steps=['pending','processing','shipped','delivered'] %}
+        {% if order.status != 'cancelled' %}
+          <div class="status-timeline">
+            {% for step in steps %}
+              {% set done=steps.index(step) <= steps.index(order.status) if order.status in steps else false %}
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                     style="width:28px;height:28px;background:{{ '#dc3545' if done else '#e9ecef' }};color:{{ 'white' if done else '#adb5bd' }};font-size:.7rem">
+                  {% if done %}<i class="bi bi-check"></i>{% else %}•{% endif %}
+                </div>
+                <span class="small {{ 'fw-semibold' if done else 'text-muted' }} text-capitalize">{{ step }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-danger small mb-0"><i class="bi bi-x-circle me-1"></i>This order was cancelled.</p>
+        {% endif %}
+      </div>
+      <!-- Order info -->
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h6 class="fw-bold mb-3">Order Details</h6>
+        {% for label, value in [
+          ('Order ID', '#'~order.id),
+          ('Date', order.created_at.strftime('%b %d, %Y %H:%M')),
+          ('Items', order.items|length),
+          ('Payment', payment_labels.get(order.payment_method, order.payment_method)),
+          ('Pay Status', order.payment_status|capitalize),
+          ('Ship To', order.shipping_name or '—'),
+          ('Phone', order.shipping_phone or '—'),
+        ] %}
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="text-muted">{{ label }}</span>
+          <span class="fw-semibold">{{ value }}</span>
+        </div>
+        {% endfor %}
+        <hr/>
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total</span>
+          <span class="text-danger">${{ "%.2f"|format(order.total_price) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

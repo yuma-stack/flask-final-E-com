@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Login – ShopKH{% endblock %}
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center py-5" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <a href="{{ url_for('index') }}" class="text-decoration-none">
+            <h2 class="text-white fw-bold"><i class="bi bi-bag-heart-fill text-danger me-2"></i>ShopKH</h2>
+          </a>
+        </div>
+        <div class="card border-0 shadow-lg rounded-4 p-4">
+          <h5 class="fw-bold mb-1">Welcome back</h5>
+          <p class="text-muted small mb-4">Sign in to your account</p>
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                <input type="email" class="form-control border-start-0 ps-0" name="email" placeholder="you@example.com" required/>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold small">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                <input type="password" class="form-control border-start-0 ps-0" name="password" placeholder="••••••••" required/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 fw-semibold">
+              Sign In <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </form>
+          <div class="text-center mt-3">
+            <small class="text-muted">Don't have an account?
+              <a href="{{ url_for('auth.register') }}" class="text-danger fw-semibold text-decoration-none">Register free</a>
+            </small>
+          </div>
+          <div class="border-top mt-4 pt-3 text-center">
+            <small class="text-muted">Admin?
+              <a href="{{ url_for('admin.login') }}" class="text-muted text-decoration-none"><i class="bi bi-shield-lock me-1"></i>Admin Login</a>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

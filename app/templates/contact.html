@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us – ShopKH{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:680px">
+  <div class="text-center mb-5">
+    <i class="bi bi-telegram text-danger" style="font-size:2.5rem"></i>
+    <h2 class="font-display fw-bold mt-2">Contact Us</h2>
+    <p class="text-muted">Have a question or feedback? Send us a message via Telegram and we'll get back to you.</p>
+  </div>
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+    <form id="contactForm">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Your Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="contactName"
+               value="{{ current_user.name if current_user.is_authenticated else '' }}" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email</label>
+        <input type="email" class="form-control" id="contactEmail"
+               value="{{ current_user.email if current_user.is_authenticated else '' }}"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+        <select class="form-select" id="contactSubject" required>
+          <option value="">-- Select a topic --</option>
+          <option>Order Issue</option>
+          <option>Product Enquiry</option>
+          <option>Return / Refund</option>
+          <option>Payment Problem</option>
+          <option>General Feedback</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+        <textarea class="form-control" id="contactMessage" rows="5"
+                  placeholder="Describe your issue or question in detail..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-danger w-100 rounded-pill py-2 fw-semibold">
+        <i class="bi bi-telegram me-2"></i>Send via Telegram
+      </button>
+    </form>
+  </div>
+
+  <div class="row g-3 mt-4 text-center">
+    <div class="col-md-4">
+      <div class="p-3">
+        <i class="bi bi-telegram fs-3 text-danger mb-2 d-block"></i>
+        <div class="fw-semibold small">Telegram</div>
+        <a href="https://t.me/shopkh_support" target="_blank" class="text-muted small text-decoration-none">@shopkh_support</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3">
+        <i class="bi bi-envelope fs-3 text-danger mb-2 d-block"></i>
+        <div class="fw-semibold small">Email</div>
+        <a href="mailto:hello@shopkh.com" class="text-muted small text-decoration-none">hello@shopkh.com</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3">
+        <i class="bi bi-geo-alt fs-3 text-danger mb-2 d-block"></i>
+        <div class="fw-semibold small">Location</div>
+        <span class="text-muted small">Phnom Penh, Cambodia</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const name    = document.getElementById('contactName').value.trim();
+  const email   = document.getElementById('contactEmail').value.trim();
+  const subject = document.getElementById('contactSubject').value;
+  const msg     = document.getElementById('contactMessage').value.trim();
+  if(!name || !subject || !msg){ alert('Please fill all required fields.'); return; }
+  const text = `*New Message from ShopKH*\n\n*Name:* ${name}\n*Email:* ${email||'N/A'}\n*Subject:* ${subject}\n\n*Message:*\n${msg}`;
+  // Replace YOUR_BOT_TOKEN and YOUR_CHAT_ID with real values
+  const BOT_TOKEN = 'YOUR_BOT_TOKEN';
+  const CHAT_ID   = 'YOUR_CHAT_ID';
+  fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'Markdown' })
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    if(d.ok){
+      document.getElementById('contactForm').innerHTML =
+        '<div class="text-center py-4"><i class="bi bi-check-circle-fill text-success" style="font-size:3rem"></i><h4 class="mt-3 fw-bold">Message Sent!</h4><p class="text-muted">We\'ll reply via Telegram soon.</p></div>';
+    } else {
+      alert('Failed to send. Please contact us directly on Telegram: @shopkh_support');
+    }
+  })
+  .catch(()=>alert('Network error. Please try again or contact us directly.'));
+});
+</script>
+{% endblock %}

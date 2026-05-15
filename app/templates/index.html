@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}ShopKH – Home{% endblock %}
+{% block content %}
+
+<section class="hero-section d-flex align-items-center">
+  <div class="container text-center text-white py-5">
+    <p class="badge bg-danger-subtle text-danger mb-3 px-3 py-2 fs-6 rounded-pill">🎉 New Arrivals Available</p>
+    <h1 class="display-3 fw-bold font-display mb-4">Shop the Best.<br/>Delivered to You.</h1>
+    <p class="lead text-white-50 mb-5 mx-auto" style="max-width:520px">
+      Discover curated products across electronics, fashion, and lifestyle. Fast shipping across Cambodia.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('products.list') }}" class="btn btn-danger btn-lg px-5 rounded-pill">
+        Shop Now <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-5 rounded-pill">Join Free</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="font-display fw-bold mb-4">Shop by Category</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('products.list') }}" class="btn btn-dark rounded-pill px-4">All</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('products.list', category=cat.id) }}" class="btn btn-outline-dark rounded-pill px-4">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="font-display fw-bold mb-0">Featured Products</h2>
+      <a href="{{ url_for('products.list') }}" class="btn btn-outline-dark rounded-pill px-4">View All</a>
+    </div>
+    {% if featured %}
+      <div class="row g-4">
+        {% for product in featured %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card product-card h-100 border-0 shadow-sm">
+            <div class="product-img-wrap">
+              {% if product.image_url %}
+                <img src="{{ url_for('static', filename=product.image_small) if product.image_small else product.image_url }}"
+                     class="card-img-top" alt="{{ product.name }}"/>
+              {% else %}
+                <div class="product-img-placeholder d-flex align-items-center justify-content-center">
+                  <i class="bi bi-image text-muted" style="font-size:3rem"></i>
+                </div>
+              {% endif %}
+              <div class="product-overlay">
+                <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-light btn-sm rounded-pill px-3">Quick View</a>
+              </div>
+            </div>
+            <div class="card-body d-flex flex-column p-3">
+              {% if product.category %}
+                <span class="badge bg-light text-dark mb-1 align-self-start">{{ product.category.name }}</span>
+              {% endif %}
+              <h6 class="card-title fw-semibold mb-1">{{ product.name }}</h6>
+              <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                <span class="fw-bold text-danger fs-5">${{ "%.2f"|format(product.price) }}</span>
+                {% if current_user.is_authenticated and session.get('role')=='customer' %}
+                  <form action="{{ url_for('cart.add') }}" method="POST">
+                    <input type="hidden" name="product_id" value="{{ product.id }}"/>
+                    <input type="hidden" name="quantity" value="1"/>
+                    <input type="hidden" name="back_url" value="{{ request.url }}"/>
+                    <button type="submit" class="btn btn-danger btn-sm rounded-pill px-3">
+                      <i class="bi bi-cart-plus"></i>
+                    </button>
+                  </form>
+                {% else %}
+                  <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    <i class="bi bi-cart-plus"></i>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-box-seam" style="font-size:3rem"></i>
+        <p class="mt-3">No products yet. Check back soon!</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="py-5 bg-dark text-white">
+  <div class="container">
+    <div class="row g-4 text-center">
+      {% for icon, title, desc in [
+        ('truck','Fast Delivery','Across Cambodia in 1–3 days'),
+        ('shield-check','Secure Payment','Card, COD & Bakong (KHQR)'),
+        ('arrow-counterclockwise','Easy Returns','30-day hassle-free returns'),
+        ('telegram','24/7 Support','Reach us anytime on Telegram'),
+      ] %}
+      <div class="col-md-3">
+        <i class="bi bi-{{ icon }} fs-2 text-danger mb-2 d-block"></i>
+        <h6 class="fw-semibold">{{ title }}</h6>
+        <p class="small text-white-50 mb-0">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

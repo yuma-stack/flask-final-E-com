@@ -1,0 +1,130 @@
+/* ===========================
+   ShopKH – Custom Styles
+   =========================== */
+:root {
+  --brand-red: #dc3545;
+  --brand-dark: #1a1a2e;
+  --card-radius: 1rem;
+}
+
+/* Typography */
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f8f9fa;
+  color: #212529;
+}
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Navbar */
+#mainNav {
+  background: var(--brand-dark);
+  transition: all 0.3s ease;
+  padding: 0.75rem 0;
+}
+#mainNav.scrolled {
+  backdrop-filter: blur(20px);
+  background: rgba(26,26,46,0.95) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+.nav-link { font-weight: 500; transition: color 0.2s; }
+.nav-link:hover { color: var(--brand-red) !important; }
+
+/* Avatar circle */
+.avatar-circle {
+  width: 30px; height: 30px;
+  background: var(--brand-red);
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .85rem;
+}
+
+/* Hero Section */
+.hero-section {
+  min-height: 88vh;
+  background:
+    linear-gradient(135deg, rgba(26,26,46,0.92) 0%, rgba(220,53,69,0.7) 100%),
+    url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1600&q=80') center/cover no-repeat;
+}
+
+/* Product Card */
+.product-card {
+  border-radius: var(--card-radius) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.12) !important;
+}
+
+.product-img-wrap {
+  position: relative;
+  overflow: hidden;
+  height: 200px;
+  background: #f0f0f0;
+}
+.product-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+.product-card:hover .product-img-wrap img {
+  transform: scale(1.06);
+}
+.product-img-placeholder {
+  width: 100%; height: 100%;
+}
+.product-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.product-card:hover .product-overlay { opacity: 1; }
+
+/* Footer */
+.footer {
+  background: var(--brand-dark);
+  color: #adb5bd;
+}
+.footer-link {
+  color: #adb5bd;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-link:hover { color: white; }
+
+/* Buttons */
+.btn-danger { background: var(--brand-red); border-color: var(--brand-red); }
+.btn-danger:hover { background: #bb2d3b; border-color: #bb2d3b; }
+
+/* Cards */
+.card { border-radius: var(--card-radius) !important; }
+
+/* Pagination */
+.page-link { border-radius: .5rem !important; margin: 0 2px; }
+.page-item.active .page-link { background: var(--brand-red); border-color: var(--brand-red); }
+
+/* Status Timeline */
+.status-timeline { padding-left: 4px; }
+
+/* Dropdown */
+.dropdown-menu { border-radius: .75rem !important; min-width: 200px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #dc3545; border-radius: 4px; }
+
+/* Table */
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; }
+
+/* Responsive tweaks */
+@media (max-width: 576px) {
+  .hero-section { min-height: 70vh; }
+  .product-img-wrap { height: 160px; }
+}

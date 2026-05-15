@@ -1,0 +1,79 @@
+{% extends 'admin/base.html' %}
+{% block title %}Stock{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Stock</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Stock Management</h4>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.stock') }}" class="btn btn-sm {{ 'btn-danger' if not low_only else 'btn-outline-secondary' }} rounded-pill">All Products</a>
+    <a href="{{ url_for('admin.stock', low=1) }}" class="btn btn-sm {{ 'btn-danger' if low_only else 'btn-outline-warning' }} rounded-pill">Low Stock (≤5)</a>
+  </div>
+</div>
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="px-4 py-3">Product</th>
+          <th class="text-center">Current Stock</th>
+          <th class="text-center" style="width:280px">Adjust Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products.items %}
+        <tr>
+          <td class="px-4 py-3">
+            <div class="d-flex align-items-center gap-3">
+              {% if p.image_small %}
+                <img src="{{ url_for('static', filename=p.image_small) }}" class="rounded-2"
+                     style="width:40px;height:40px;object-fit:cover"/>
+              {% else %}
+                <div class="rounded-2 bg-light d-flex align-items-center justify-content-center"
+                     style="width:40px;height:40px"><i class="bi bi-image text-muted small"></i></div>
+              {% endif %}
+              <div>
+                <div class="fw-semibold">{{ p.name }}</div>
+                <div class="small text-muted">{{ p.category.name if p.category else '—' }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="badge rounded-pill px-3 py-2
+              {% if p.stock > 10 %}bg-success-subtle text-success
+              {% elif p.stock > 0 %}bg-warning-subtle text-warning
+              {% else %}bg-danger-subtle text-danger{% endif %}" style="font-size:.9rem">
+              {{ p.stock }}
+            </span>
+          </td>
+          <td class="text-center">
+            <form action="{{ url_for('admin.adjust_stock', product_id=p.id) }}" method="POST"
+                  class="d-flex gap-1 justify-content-center align-items-center">
+              <input type="number" name="change" class="form-control form-control-sm text-center"
+                     placeholder="+5 or -3" style="width:90px"/>
+              <input type="text" name="reason" class="form-control form-control-sm"
+                     placeholder="Reason" style="width:110px"/>
+              <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">Apply</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center py-4 text-muted">No products.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if products.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if products.has_prev %}<li class="page-item"><a class="page-link" href="?page={{ products.prev_num }}&low={{ low_only }}"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+    {% for num in products.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if num %}<li class="page-item {{ 'active' if num==products.page }}"><a class="page-link" href="?page={{ num }}&low={{ low_only }}">{{ num }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    {% if products.has_next %}<li class="page-item"><a class="page-link" href="?page={{ products.next_num }}&low={{ low_only }}"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

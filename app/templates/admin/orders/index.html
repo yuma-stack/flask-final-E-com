@@ -1,0 +1,82 @@
+{% extends 'admin/base.html' %}
+{% block title %}Orders{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Orders</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Orders</h4>
+</div>
+<!-- Status filter pills -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% for s, label in [('','All'),('pending','Pending'),('processing','Processing'),('shipped','Shipped'),('delivered','Delivered'),('cancelled','Cancelled')] %}
+    <a href="{{ url_for('admin.orders', status=s) }}"
+       class="btn btn-sm rounded-pill {{ 'btn-danger' if status==s else 'btn-outline-secondary' }}">
+      {{ label }}
+    </a>
+  {% endfor %}
+</div>
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="px-4 py-3">Order</th>
+          <th>Customer</th>
+          <th class="text-center">Items</th>
+          <th class="text-end">Total</th>
+          <th class="text-center">Payment</th>
+          <th class="text-center">Status</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders.items %}
+        <tr>
+          <td class="px-4 py-3">
+            <span class="fw-semibold">#{{ o.id }}</span>
+            <div class="small text-muted">{{ o.created_at.strftime('%b %d, %Y') }}</div>
+          </td>
+          <td>
+            <a href="{{ url_for('admin.customer_detail', customer_id=o.customer_id) }}" class="text-decoration-none text-dark">
+              <div class="fw-semibold">{{ o.customer.name }}</div>
+              <div class="small text-muted">{{ o.customer.email }}</div>
+            </a>
+          </td>
+          <td class="text-center">{{ o.items|length }}</td>
+          <td class="text-end fw-bold text-danger">${{ "%.2f"|format(o.total_price) }}</td>
+          <td class="text-center">
+            <span class="badge bg-light text-dark rounded-pill small text-uppercase">
+              {{ o.payment_method }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span class="badge badge-status-{{ o.status }} px-3 py-2 rounded-pill text-capitalize">
+              {{ o.status }}
+            </span>
+          </td>
+          <td class="text-center">
+            <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-light rounded-pill">
+              <i class="bi bi-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No orders found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if orders.pages > 1 %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if orders.has_prev %}<li class="page-item"><a class="page-link" href="?page={{ orders.prev_num }}&status={{ status }}"><i class="bi bi-chevron-left"></i></a></li>{% endif %}
+    {% for num in orders.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+      {% if num %}<li class="page-item {{ 'active' if num==orders.page }}"><a class="page-link" href="?page={{ num }}&status={{ status }}">{{ num }}</a></li>
+      {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    {% if orders.has_next %}<li class="page-item"><a class="page-link" href="?page={{ orders.next_num }}&status={{ status }}"><i class="bi bi-chevron-right"></i></a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
