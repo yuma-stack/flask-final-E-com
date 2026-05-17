@@ -1,136 +1,485 @@
 {% extends 'base.html' %}
-{% block title %}Products – ShopKH{% endblock %}
+
+{% block title %}
+Products – ShopKH
+{% endblock %}
+
 {% block content %}
+
 <div class="container py-5">
-  <div class="row g-4">
-    <div class="col-lg-3">
-      <div class="card border-0 shadow-sm p-4 sticky-top" style="top:80px">
-        <h5 class="fw-bold mb-4">Filters</h5>
-        <form method="GET" action="{{ url_for('products.list') }}">
-          <div class="mb-4">
-            <label class="form-label fw-semibold small text-uppercase text-muted">Search</label>
-            <div class="input-group">
-              <input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Search products..."/>
-              <button class="btn btn-danger" type="submit"><i class="bi bi-search"></i></button>
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label fw-semibold small text-uppercase text-muted">Category</label>
-            <div class="d-flex flex-column gap-2">
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="category" value="" id="cat_all"
-                  {% if not selected_category %}checked{% endif %}/>
-                <label class="form-check-label" for="cat_all">All Categories</label>
-              </div>
-              {% for cat in categories %}
-              <div class="form-check">
-                <input class="form-check-input" type="radio" name="category" value="{{ cat.id }}" id="cat_{{ cat.id }}"
-                  {% if selected_category == cat.id %}checked{% endif %}/>
-                <label class="form-check-label" for="cat_{{ cat.id }}">{{ cat.name }}</label>
-              </div>
-              {% endfor %}
-            </div>
-          </div>
-          <button type="submit" class="btn btn-dark w-100 rounded-pill mt-2">Apply</button>
-        </form>
-        {% if q or selected_category %}
-          <a href="{{ url_for('products.list') }}" class="btn btn-outline-secondary w-100 rounded-pill mt-2">
-            <i class="bi bi-x-circle me-1"></i>Clear
-          </a>
-        {% endif %}
-      </div>
-    </div>
-    <div class="col-lg-9">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h4 class="font-display fw-bold mb-0">{% if q %}Results for "{{ q }}"{% else %}All Products{% endif %}</h4>
-          <small class="text-muted">{{ products.total }} products found</small>
-        </div>
-      </div>
-      {% if products.items %}
-        <div class="row g-4">
-          {% for product in products.items %}
-          <div class="col-6 col-md-4">
-            <div class="card product-card h-100 border-0 shadow-sm">
-              <div class="product-img-wrap">
-                {% if product.image_url %}
-                  <img src="{{ url_for('static', filename=product.image_small) if product.image_small else product.image_url }}"
-                       class="card-img-top" alt="{{ product.name }}"/>
-                {% else %}
-                  <div class="product-img-placeholder d-flex align-items-center justify-content-center">
-                    <i class="bi bi-image text-muted" style="font-size:3rem"></i>
-                  </div>
-                {% endif %}
-                <div class="product-overlay">
-                  <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-light btn-sm rounded-pill px-3">Quick View</a>
+
+    <div class="row g-4">
+
+        <!-- FILTER SIDEBAR -->
+        <div class="col-lg-3">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top"
+                 style="top:90px">
+
+                <!-- Title -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h5 class="fw-bold mb-0">
+
+                        Filters
+
+                    </h5>
+
+                    <i class="bi bi-sliders text-danger"></i>
+
                 </div>
-              </div>
-              <div class="card-body d-flex flex-column p-3">
-                {% if product.category %}
-                  <span class="badge bg-light text-dark mb-1 align-self-start">{{ product.category.name }}</span>
-                {% endif %}
-                <h6 class="card-title fw-semibold">
-                  <a href="{{ url_for('products.detail', product_id=product.id) }}" class="text-decoration-none text-dark">{{ product.name }}</a>
-                </h6>
-                <p class="small text-muted mb-2 flex-grow-1">{{ product.description[:60] }}{% if product.description|length > 60 %}...{% endif %}</p>
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                  <span class="fw-bold text-danger">${{ "%.2f"|format(product.price) }}</span>
-                  <span class="small text-muted">Stock: {{ product.stock }}</span>
-                </div>
-                {% if current_user.is_authenticated and session.get('role')=='customer' %}
-                  <form action="{{ url_for('cart.add') }}" method="POST" class="mt-2">
-                    <input type="hidden" name="product_id" value="{{ product.id }}"/>
-                    <input type="hidden" name="quantity" value="1"/>
-                    <input type="hidden" name="back_url" value="{{ request.url }}"/>
-                    <button type="submit" class="btn btn-danger btn-sm rounded-pill w-100">
-                      <i class="bi bi-cart-plus me-1"></i>Add to Cart
-                    </button>
-                  </form>
-                {% else %}
-                  <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-outline-danger btn-sm rounded-pill mt-2">View Details</a>
-                {% endif %}
-              </div>
+
+                <!-- Filter Form -->
+                <form method="GET"
+                      action="{{ url_for('products.list') }}">
+
+                    <!-- Search -->
+                    <div class="mb-4">
+
+                        <label class="form-label small text-uppercase text-muted fw-semibold">
+
+                            Search Products
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white border-end-0">
+
+                                <i class="bi bi-search text-muted"></i>
+
+                            </span>
+
+                            <input
+                                type="text"
+                                class="form-control border-start-0 shadow-none"
+                                name="q"
+                                value="{{ q }}"
+                                placeholder="Search products..."
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="mb-4">
+
+                        <label class="form-label small text-uppercase text-muted fw-semibold">
+
+                            Categories
+
+                        </label>
+
+                        <div class="d-flex flex-column gap-2">
+
+                            <!-- All -->
+                            <label class="form-check border rounded-pill px-3 py-2">
+
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="category"
+                                    value=""
+                                    {% if not selected_category %}checked{% endif %}
+                                >
+
+                                <span class="ms-2">
+                                    All Categories
+                                </span>
+
+                            </label>
+
+                            <!-- Category List -->
+                            {% for cat in categories %}
+
+                            <label class="form-check border rounded-pill px-3 py-2">
+
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="category"
+                                    value="{{ cat.id }}"
+                                    {% if selected_category == cat.id %}checked{% endif %}
+                                >
+
+                                <span class="ms-2">
+
+                                    {{ cat.name }}
+
+                                </span>
+
+                            </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-grid gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger rounded-pill py-2 fw-semibold">
+
+                            Apply Filters
+
+                        </button>
+
+                        {% if q or selected_category %}
+
+                        <a href="{{ url_for('products.list') }}"
+                           class="btn btn-outline-secondary rounded-pill py-2">
+
+                            Clear Filters
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </form>
+
             </div>
-          </div>
-          {% endfor %}
+
         </div>
-        {% if products.pages > 1 %}
-        <nav class="mt-5">
-          <ul class="pagination justify-content-center">
-            {% if products.has_prev %}
-              <li class="page-item">
-                <a class="page-link" href="{{ url_for('products.list', page=products.prev_num, q=q, category=selected_category) }}">
-                  <i class="bi bi-chevron-left"></i>
-                </a>
-              </li>
+
+
+        <!-- PRODUCTS -->
+        <div class="col-lg-9">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+
+                    <h3 class="fw-bold mb-1">
+
+                        {% if q %}
+
+                            Results for "{{ q }}"
+
+                        {% else %}
+
+                            All Products
+
+                        {% endif %}
+
+                    </h3>
+
+                    <p class="text-muted mb-0">
+
+                        {{ products.total }} products available
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            {% if products.items %}
+
+            <!-- Product Grid -->
+            <div class="row g-4">
+
+                {% for product in products.items %}
+
+                <div class="col-6 col-md-4">
+
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 product-card">
+
+                        <!-- Product Image -->
+                        <div class="position-relative overflow-hidden bg-light">
+
+                            {% if product.image_url %}
+
+                            <img
+                                src="{{ url_for('static', filename=product.image_small) if product.image_small else product.image_url }}"
+                                class="card-img-top"
+                                alt="{{ product.name }}"
+                                style="height:240px;object-fit:cover"
+                            >
+
+                            {% else %}
+
+                            <div class="d-flex align-items-center justify-content-center"
+                                 style="height:240px">
+
+                                <i class="bi bi-image text-muted"
+                                   style="font-size:4rem"></i>
+
+                            </div>
+
+                            {% endif %}
+
+                            <!-- Overlay -->
+                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                                 style="background:rgba(0,0,0,.35);
+                                 opacity:0;
+                                 transition:.3s"
+                                 onmouseover="this.style.opacity='1'"
+                                 onmouseout="this.style.opacity='0'">
+
+                                <a href="{{ url_for('products.detail', product_id=product.id) }}"
+                                   class="btn btn-light rounded-pill px-4">
+
+                                    Quick View
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="card-body d-flex flex-column p-4">
+
+                            <!-- Category -->
+                            {% if product.category %}
+
+                            <span class="badge bg-light text-dark mb-2 align-self-start">
+
+                                {{ product.category.name }}
+
+                            </span>
+
+                            {% endif %}
+
+                            <!-- Product Name -->
+                            <h6 class="fw-bold mb-2">
+
+                                <a href="{{ url_for('products.detail', product_id=product.id) }}"
+                                   class="text-decoration-none text-dark">
+
+                                    {{ product.name }}
+
+                                </a>
+
+                            </h6>
+
+                            <!-- Description -->
+                            <p class="text-muted small flex-grow-1 mb-3">
+
+                                {{ product.description[:70] }}
+
+                                {% if product.description|length > 70 %}
+
+                                    ...
+
+                                {% endif %}
+
+                            </p>
+
+                            <!-- Price -->
+                            <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+
+                                <div>
+
+                                    <span class="fw-bold text-danger fs-5">
+
+                                        ${{ "%.2f"|format(product.price) }}
+
+                                    </span>
+
+                                </div>
+
+                                <small class="text-muted">
+
+                                    Stock: {{ product.stock }}
+
+                                </small>
+
+                            </div>
+
+                            <!-- Action -->
+                            {% if current_user.is_authenticated and session.get('role') == 'customer' %}
+
+                            <form action="{{ url_for('cart.add') }}"
+                                  method="POST">
+
+                                <input
+                                    type="hidden"
+                                    name="product_id"
+                                    value="{{ product.id }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="quantity"
+                                    value="1"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="back_url"
+                                    value="{{ request.url }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger rounded-pill w-100">
+
+                                    <i class="bi bi-cart-plus me-2"></i>
+
+                                    Add To Cart
+
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <a href="{{ url_for('products.detail', product_id=product.id) }}"
+                               class="btn btn-outline-danger rounded-pill w-100">
+
+                                View Details
+
+                            </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Pagination -->
+            {% if products.pages > 1 %}
+
+            <nav class="mt-5">
+
+                <ul class="pagination justify-content-center">
+
+                    {% if products.has_prev %}
+
+                    <li class="page-item">
+
+                        <a class="page-link rounded-circle mx-1"
+                           href="{{ url_for('products.list',
+                           page=products.prev_num,
+                           q=q,
+                           category=selected_category) }}">
+
+                            <i class="bi bi-chevron-left"></i>
+
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+                    {% for num in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+
+                        {% if num %}
+
+                        <li class="page-item {% if num == products.page %}active{% endif %}">
+
+                            <a class="page-link rounded-circle mx-1"
+                               href="{{ url_for('products.list',
+                               page=num,
+                               q=q,
+                               category=selected_category) }}">
+
+                                {{ num }}
+
+                            </a>
+
+                        </li>
+
+                        {% else %}
+
+                        <li class="page-item disabled">
+
+                            <span class="page-link rounded-circle mx-1">
+
+                                …
+
+                            </span>
+
+                        </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if products.has_next %}
+
+                    <li class="page-item">
+
+                        <a class="page-link rounded-circle mx-1"
+                           href="{{ url_for('products.list',
+                           page=products.next_num,
+                           q=q,
+                           category=selected_category) }}">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
             {% endif %}
-            {% for num in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-              {% if num %}
-                <li class="page-item {% if num == products.page %}active{% endif %}">
-                  <a class="page-link" href="{{ url_for('products.list', page=num, q=q, category=selected_category) }}">{{ num }}</a>
-                </li>
-              {% else %}
-                <li class="page-item disabled"><span class="page-link">…</span></li>
-              {% endif %}
-            {% endfor %}
-            {% if products.has_next %}
-              <li class="page-item">
-                <a class="page-link" href="{{ url_for('products.list', page=products.next_num, q=q, category=selected_category) }}">
-                  <i class="bi bi-chevron-right"></i>
-                </a>
-              </li>
+
+
+            {% else %}
+
+            <!-- Empty -->
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-body text-center py-5">
+
+                    <div class="mb-4">
+
+                        <i class="bi bi-search text-muted"
+                           style="font-size:5rem"></i>
+
+                    </div>
+
+                    <h4 class="fw-bold mb-3">
+
+                        No Products Found
+
+                    </h4>
+
+                    <p class="text-muted mb-4">
+
+                        Try changing your filters or search keyword.
+
+                    </p>
+
+                    <a href="{{ url_for('products.list') }}"
+                       class="btn btn-danger rounded-pill px-5 py-2">
+
+                        Browse All Products
+
+                    </a>
+
+                </div>
+
+            </div>
+
             {% endif %}
-          </ul>
-        </nav>
-        {% endif %}
-      {% else %}
-        <div class="text-center py-5 text-muted">
-          <i class="bi bi-search" style="font-size:3rem"></i>
-          <p class="mt-3 fs-5">No products found.</p>
-          <a href="{{ url_for('products.list') }}" class="btn btn-danger rounded-pill px-4 mt-2">Browse All</a>
+
         </div>
-      {% endif %}
+
     </div>
-  </div>
+
 </div>
+
 {% endblock %}
