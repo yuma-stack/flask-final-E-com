@@ -10,30 +10,26 @@ Products – ShopKH
 
     <div class="row g-4">
 
-        <!-- FILTER SIDEBAR -->
+        <!-- SIDEBAR -->
         <div class="col-lg-3">
 
             <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top"
-                 style="top:90px">
+                 style="top:90px;">
 
-                <!-- Title -->
                 <div class="d-flex justify-content-between align-items-center mb-4">
 
                     <h5 class="fw-bold mb-0">
-
                         Filters
-
                     </h5>
 
                     <i class="bi bi-sliders text-danger"></i>
 
                 </div>
 
-                <!-- Filter Form -->
                 <form method="GET"
                       action="{{ url_for('products.list') }}">
 
-                    <!-- Search -->
+                    <!-- SEARCH -->
                     <div class="mb-4">
 
                         <label class="form-label small text-uppercase text-muted fw-semibold">
@@ -46,23 +42,23 @@ Products – ShopKH
 
                             <span class="input-group-text bg-white border-end-0">
 
-                                <i class="bi bi-search text-muted"></i>
+                                <i class="bi bi-search"></i>
 
                             </span>
 
                             <input
                                 type="text"
-                                class="form-control border-start-0 shadow-none"
                                 name="q"
+                                class="form-control border-start-0 shadow-none"
+                                placeholder="Search..."
                                 value="{{ q }}"
-                                placeholder="Search products..."
                             >
 
                         </div>
 
                     </div>
 
-                    <!-- Categories -->
+                    <!-- CATEGORIES -->
                     <div class="mb-4">
 
                         <label class="form-label small text-uppercase text-muted fw-semibold">
@@ -73,7 +69,6 @@ Products – ShopKH
 
                         <div class="d-flex flex-column gap-2">
 
-                            <!-- All -->
                             <label class="form-check border rounded-pill px-3 py-2">
 
                                 <input
@@ -90,7 +85,6 @@ Products – ShopKH
 
                             </label>
 
-                            <!-- Category List -->
                             {% for cat in categories %}
 
                             <label class="form-check border rounded-pill px-3 py-2">
@@ -104,9 +98,7 @@ Products – ShopKH
                                 >
 
                                 <span class="ms-2">
-
                                     {{ cat.name }}
-
                                 </span>
 
                             </label>
@@ -117,12 +109,12 @@ Products – ShopKH
 
                     </div>
 
-                    <!-- Buttons -->
+                    <!-- BUTTONS -->
                     <div class="d-grid gap-2">
 
                         <button
                             type="submit"
-                            class="btn btn-danger rounded-pill py-2 fw-semibold">
+                            class="btn btn-danger rounded-pill fw-semibold py-2">
 
                             Apply Filters
 
@@ -130,8 +122,9 @@ Products – ShopKH
 
                         {% if q or selected_category %}
 
-                        <a href="{{ url_for('products.list') }}"
-                           class="btn btn-outline-secondary rounded-pill py-2">
+                        <a
+                            href="{{ url_for('products.list') }}"
+                            class="btn btn-outline-secondary rounded-pill py-2">
 
                             Clear Filters
 
@@ -147,11 +140,10 @@ Products – ShopKH
 
         </div>
 
-
         <!-- PRODUCTS -->
         <div class="col-lg-9">
 
-            <!-- Header -->
+            <!-- HEADER -->
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
                 <div>
@@ -159,13 +151,9 @@ Products – ShopKH
                     <h3 class="fw-bold mb-1">
 
                         {% if q %}
-
                             Results for "{{ q }}"
-
                         {% else %}
-
                             All Products
-
                         {% endif %}
 
                     </h3>
@@ -180,10 +168,9 @@ Products – ShopKH
 
             </div>
 
-
             {% if products.items %}
 
-            <!-- Product Grid -->
+            <!-- GRID -->
             <div class="row g-4">
 
                 {% for product in products.items %}
@@ -192,40 +179,70 @@ Products – ShopKH
 
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 product-card">
 
-                        <!-- Product Image -->
+                        <!-- IMAGE -->
                         <div class="position-relative overflow-hidden bg-light">
 
-                            {% if product.image_url %}
+                            {% if product.image_small %}
 
-                            <img
-                                src="{{ url_for('static', filename=product.image_small) if product.image_small else product.image_url }}"
-                                class="card-img-top"
-                                alt="{{ product.name }}"
-                                style="height:240px;object-fit:cover"
-                            >
+                                {% if 'http' in product.image_small %}
+
+                                <img
+                                    src="{{ product.image_small }}"
+                                    class="card-img-top"
+                                    alt="{{ product.name }}"
+                                    loading="lazy"
+                                    style="
+                                        height:240px;
+                                        width:100%;
+                                        object-fit:cover;
+                                    "
+                                >
+
+                                {% else %}
+
+                                <img
+                                    src="{{ url_for('static', filename=product.image_small) }}"
+                                    class="card-img-top"
+                                    alt="{{ product.name }}"
+                                    loading="lazy"
+                                    style="
+                                        height:240px;
+                                        width:100%;
+                                        object-fit:cover;
+                                    "
+                                >
+
+                                {% endif %}
 
                             {% else %}
 
-                            <div class="d-flex align-items-center justify-content-center"
-                                 style="height:240px">
+                            <div
+                                class="d-flex align-items-center justify-content-center bg-light"
+                                style="height:240px;"
+                            >
 
-                                <i class="bi bi-image text-muted"
-                                   style="font-size:4rem"></i>
+                                <div class="text-center">
+
+                                    <i class="bi bi-image text-muted"
+                                       style="font-size:4rem;"></i>
+
+                                    <p class="small text-muted mt-2 mb-0">
+                                        No Image
+                                    </p>
+
+                                </div>
 
                             </div>
 
                             {% endif %}
 
-                            <!-- Overlay -->
-                            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-                                 style="background:rgba(0,0,0,.35);
-                                 opacity:0;
-                                 transition:.3s"
-                                 onmouseover="this.style.opacity='1'"
-                                 onmouseout="this.style.opacity='0'">
+                            <!-- OVERLAY -->
+                            <div class="product-overlay">
 
-                                <a href="{{ url_for('products.detail', product_id=product.id) }}"
-                                   class="btn btn-light rounded-pill px-4">
+                                <a
+                                    href="{{ url_for('products.detail', product_id=product.id) }}"
+                                    class="btn btn-light rounded-pill px-4 fw-semibold"
+                                >
 
                                     Quick View
 
@@ -235,10 +252,9 @@ Products – ShopKH
 
                         </div>
 
-                        <!-- Card Body -->
+                        <!-- BODY -->
                         <div class="card-body d-flex flex-column p-4">
 
-                            <!-- Category -->
                             {% if product.category %}
 
                             <span class="badge bg-light text-dark mb-2 align-self-start">
@@ -249,11 +265,12 @@ Products – ShopKH
 
                             {% endif %}
 
-                            <!-- Product Name -->
                             <h6 class="fw-bold mb-2">
 
-                                <a href="{{ url_for('products.detail', product_id=product.id) }}"
-                                   class="text-decoration-none text-dark">
+                                <a
+                                    href="{{ url_for('products.detail', product_id=product.id) }}"
+                                    class="text-decoration-none text-dark"
+                                >
 
                                     {{ product.name }}
 
@@ -261,31 +278,24 @@ Products – ShopKH
 
                             </h6>
 
-                            <!-- Description -->
                             <p class="text-muted small flex-grow-1 mb-3">
 
                                 {{ product.description[:70] }}
 
                                 {% if product.description|length > 70 %}
-
                                     ...
-
                                 {% endif %}
 
                             </p>
 
-                            <!-- Price -->
+                            <!-- PRICE -->
                             <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
 
-                                <div>
+                                <span class="fw-bold text-danger fs-5">
 
-                                    <span class="fw-bold text-danger fs-5">
+                                    ${{ "%.2f"|format(product.price) }}
 
-                                        ${{ "%.2f"|format(product.price) }}
-
-                                    </span>
-
-                                </div>
+                                </span>
 
                                 <small class="text-muted">
 
@@ -295,11 +305,13 @@ Products – ShopKH
 
                             </div>
 
-                            <!-- Action -->
+                            <!-- ACTION -->
                             {% if current_user.is_authenticated and session.get('role') == 'customer' %}
 
-                            <form action="{{ url_for('cart.add') }}"
-                                  method="POST">
+                            <form
+                                action="{{ url_for('cart.add') }}"
+                                method="POST"
+                            >
 
                                 <input
                                     type="hidden"
@@ -321,7 +333,8 @@ Products – ShopKH
 
                                 <button
                                     type="submit"
-                                    class="btn btn-danger rounded-pill w-100">
+                                    class="btn btn-danger rounded-pill w-100"
+                                >
 
                                     <i class="bi bi-cart-plus me-2"></i>
 
@@ -333,8 +346,10 @@ Products – ShopKH
 
                             {% else %}
 
-                            <a href="{{ url_for('products.detail', product_id=product.id) }}"
-                               class="btn btn-outline-danger rounded-pill w-100">
+                            <a
+                                href="{{ url_for('products.detail', product_id=product.id) }}"
+                                class="btn btn-outline-danger rounded-pill w-100"
+                            >
 
                                 View Details
 
@@ -352,8 +367,7 @@ Products – ShopKH
 
             </div>
 
-
-            <!-- Pagination -->
+            <!-- PAGINATION -->
             {% if products.pages > 1 %}
 
             <nav class="mt-5">
@@ -364,11 +378,13 @@ Products – ShopKH
 
                     <li class="page-item">
 
-                        <a class="page-link rounded-circle mx-1"
-                           href="{{ url_for('products.list',
-                           page=products.prev_num,
-                           q=q,
-                           category=selected_category) }}">
+                        <a
+                            class="page-link rounded-circle mx-1"
+                            href="{{ url_for('products.list',
+                            page=products.prev_num,
+                            q=q,
+                            category=selected_category) }}"
+                        >
 
                             <i class="bi bi-chevron-left"></i>
 
@@ -384,27 +400,17 @@ Products – ShopKH
 
                         <li class="page-item {% if num == products.page %}active{% endif %}">
 
-                            <a class="page-link rounded-circle mx-1"
-                               href="{{ url_for('products.list',
-                               page=num,
-                               q=q,
-                               category=selected_category) }}">
+                            <a
+                                class="page-link rounded-circle mx-1"
+                                href="{{ url_for('products.list',
+                                page=num,
+                                q=q,
+                                category=selected_category) }}"
+                            >
 
                                 {{ num }}
 
                             </a>
-
-                        </li>
-
-                        {% else %}
-
-                        <li class="page-item disabled">
-
-                            <span class="page-link rounded-circle mx-1">
-
-                                …
-
-                            </span>
 
                         </li>
 
@@ -416,11 +422,13 @@ Products – ShopKH
 
                     <li class="page-item">
 
-                        <a class="page-link rounded-circle mx-1"
-                           href="{{ url_for('products.list',
-                           page=products.next_num,
-                           q=q,
-                           category=selected_category) }}">
+                        <a
+                            class="page-link rounded-circle mx-1"
+                            href="{{ url_for('products.list',
+                            page=products.next_num,
+                            q=q,
+                            category=selected_category) }}"
+                        >
 
                             <i class="bi bi-chevron-right"></i>
 
@@ -436,22 +444,17 @@ Products – ShopKH
 
             {% endif %}
 
-
             {% else %}
 
-            <!-- Empty -->
+            <!-- EMPTY -->
             <div class="card border-0 shadow-sm rounded-4">
 
                 <div class="card-body text-center py-5">
 
-                    <div class="mb-4">
+                    <i class="bi bi-search text-muted"
+                       style="font-size:5rem;"></i>
 
-                        <i class="bi bi-search text-muted"
-                           style="font-size:5rem"></i>
-
-                    </div>
-
-                    <h4 class="fw-bold mb-3">
+                    <h4 class="fw-bold mt-4 mb-3">
 
                         No Products Found
 
@@ -459,14 +462,16 @@ Products – ShopKH
 
                     <p class="text-muted mb-4">
 
-                        Try changing your filters or search keyword.
+                        Try changing your search or filters.
 
                     </p>
 
-                    <a href="{{ url_for('products.list') }}"
-                       class="btn btn-danger rounded-pill px-5 py-2">
+                    <a
+                        href="{{ url_for('products.list') }}"
+                        class="btn btn-danger rounded-pill px-5 py-2"
+                    >
 
-                        Browse All Products
+                        Browse Products
 
                     </a>
 

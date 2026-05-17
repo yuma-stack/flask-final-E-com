@@ -1,83 +1,664 @@
 {% extends 'admin/base.html' %}
-{% block title %}Dashboard{% endblock %}
-{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">
+    Dashboard
+</li>
+{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <div>
-    <h4 class="fw-bold mb-0">Dashboard</h4>
-    <p class="text-muted small mb-0">Welcome back, {{ current_user.name }}!</p>
-  </div>
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+
+            Welcome Back 👋
+
+        </h2>
+
+        <p class="text-muted mb-0">
+
+            Here's what's happening with your store today.
+
+        </p>
+
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <a href="{{ url_for('admin.products') }}"
+           class="btn btn-outline-dark rounded-pill px-4">
+
+            <i class="bi bi-box-seam me-2"></i>
+
+            Products
+
+        </a>
+
+        <a href="{{ url_for('admin.orders') }}"
+           class="btn btn-danger rounded-pill px-4">
+
+            <i class="bi bi-bag-check me-2"></i>
+
+            Orders
+
+        </a>
+
+    </div>
+
 </div>
 
+
 <!-- Stats -->
-<div class="row g-3 mb-4">
-  {% for icon,label,value,color,link in [
-    ('box-seam','Products',total_products,'primary', url_for('admin.products')),
-    ('bag-check','Orders',total_orders,'success', url_for('admin.orders')),
-    ('people','Customers',total_customers,'info', url_for('admin.customers')),
-    ('clock-history','Pending',pending_orders,'warning', url_for('admin.orders', status='pending'))
-  ] %}
-  <div class="col-6 col-md-3">
-    <a href="{{ link }}" class="text-decoration-none">
-      <div class="card stat-card p-4 text-center">
-        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center
-                    bg-{{ color }}-subtle text-{{ color }}" style="width:52px;height:52px;font-size:1.3rem">
-          <i class="bi bi-{{ icon }}"></i>
-        </div>
-        <h3 class="fw-bold mb-0">{{ value }}</h3>
-        <p class="text-muted small mb-0">{{ label }}</p>
-      </div>
-    </a>
-  </div>
-  {% endfor %}
+<div class="row g-4 mb-5">
+
+    {% for icon,label,value,color,link in [
+
+        ('box-seam','Products',total_products,'primary', url_for('admin.products')),
+
+        ('bag-check','Orders',total_orders,'success', url_for('admin.orders')),
+
+        ('people','Customers',total_customers,'info', url_for('admin.customers')),
+
+        ('clock-history','Pending',pending_orders,'warning', url_for('admin.orders', status='pending'))
+
+    ] %}
+
+    <div class="col-6 col-xl-3">
+
+        <a href="{{ link }}"
+           class="text-decoration-none">
+
+            <div class="card border-0 shadow-sm rounded-4 stat-card h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start">
+
+                        <div>
+
+                            <div class="small text-muted mb-2">
+
+                                {{ label }}
+
+                            </div>
+
+                            <h2 class="fw-bold mb-0 text-dark">
+
+                                {{ value }}
+
+                            </h2>
+
+                        </div>
+
+                        <div
+                            class="rounded-4 d-flex align-items-center justify-content-center
+                                   bg-{{ color }}-subtle text-{{ color }}"
+                            style="
+                                width:60px;
+                                height:60px;
+                                font-size:1.4rem;
+                            ">
+
+                            <i class="bi bi-{{ icon }}"></i>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
 </div>
+
+
+<!-- Analytics -->
+<div class="row g-4 mb-5">
+
+    <!-- Revenue Chart -->
+    <div class="col-lg-8">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        Revenue Analytics
+
+                    </h5>
+
+                    <div class="small text-muted">
+
+                        Revenue & customer growth
+
+                    </div>
+
+                </div>
+
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+
+                    Live Analytics
+
+                </span>
+
+            </div>
+
+            <canvas id="revenueChart" height="110"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- Order Status -->
+    <div class="col-lg-4">
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+
+                        Orders
+
+                    </h5>
+
+                    <div class="small text-muted">
+
+                        Current order status
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <canvas id="orderChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Low Stock -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+
+    <div class="card-header bg-white border-bottom px-4 py-4">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+
+                    Low Stock Products
+
+                </h5>
+
+                <div class="small text-muted">
+
+                    Products that need restocking
+
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('admin.products') }}"
+               class="btn btn-outline-warning rounded-pill px-4">
+
+                Manage Stock
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th class="px-4 py-3">
+                        Product
+                    </th>
+
+                    <th>
+                        Stock
+                    </th>
+
+                    <th class="text-end">
+                        Price
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for p in low_stock_products %}
+
+                <tr>
+
+                    <td class="px-4 py-3">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            {% if p.image_small %}
+
+                            <img
+                                src="{{ url_for('static', filename=p.image_small) }}"
+                                class="rounded-3 border"
+                                style="
+                                    width:50px;
+                                    height:50px;
+                                    object-fit:cover;
+                                "
+                            >
+
+                            {% endif %}
+
+                            <div>
+
+                                <div class="fw-semibold">
+
+                                    {{ p.name }}
+
+                                </div>
+
+                                <div class="small text-muted">
+
+                                    SKU #{{ p.id }}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">
+
+                            {{ p.stock }} left
+
+                        </span>
+
+                    </td>
+
+                    <td class="text-end fw-bold text-danger">
+
+                        ${{ "%.2f"|format(p.price) }}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="3"
+                        class="text-center py-5 text-muted">
+
+                        No low stock products.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
 
 <!-- Recent Orders -->
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-  <div class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
-    <h5 class="fw-bold mb-0">Recent Orders</h5>
-    <a href="{{ url_for('admin.orders') }}" class="btn btn-sm btn-outline-danger rounded-pill">View All</a>
-  </div>
-  <div class="table-responsive">
-    <table class="table mb-0 align-middle">
-      <thead class="table-light">
-        <tr>
-          <th class="px-4 py-3">Order</th>
-          <th>Customer</th>
-          <th class="text-end">Total</th>
-          <th class="text-center">Status</th>
-          <th class="text-center">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for o in recent_orders %}
-        <tr>
-          <td class="px-4 py-3">
-            <span class="fw-semibold">#{{ o.id }}</span>
-            <div class="small text-muted">{{ o.created_at.strftime('%b %d, %Y') }}</div>
-          </td>
-          <td>
-            <div class="fw-semibold">{{ o.customer.name }}</div>
-            <div class="small text-muted">{{ o.customer.email }}</div>
-          </td>
-          <td class="text-end fw-bold text-danger">${{ "%.2f"|format(o.total_price) }}</td>
-          <td class="text-center">
-            <span class="badge badge-status-{{ o.status }} px-3 py-2 rounded-pill text-capitalize">
-              {{ o.status }}
-            </span>
-          </td>
-          <td class="text-center">
-            <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-light rounded-pill">
-              <i class="bi bi-eye"></i>
+
+    <!-- Header -->
+    <div class="card-header bg-white border-bottom px-4 py-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+
+                    Recent Orders
+
+                </h5>
+
+                <div class="small text-muted">
+
+                    Latest customer purchases
+
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('admin.orders') }}"
+               class="btn btn-outline-danger rounded-pill px-4">
+
+                View All
+
             </a>
-          </td>
-        </tr>
-        {% else %}
-        <tr><td colspan="5" class="text-center py-4 text-muted">No orders yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Table -->
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th class="px-4 py-3">
+                        Order
+                    </th>
+
+                    <th>
+                        Customer
+                    </th>
+
+                    <th class="text-end">
+                        Amount
+                    </th>
+
+                    <th class="text-center">
+                        Status
+                    </th>
+
+                    <th class="text-center">
+                        Action
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for o in recent_orders %}
+
+                <tr>
+
+                    <td class="px-4 py-4">
+
+                        <div class="fw-bold">
+
+                            #{{ o.id }}
+
+                        </div>
+
+                        <div class="small text-muted mt-1">
+
+                            {{ o.created_at.strftime('%b %d, %Y') }}
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <div class="fw-semibold">
+
+                            {{ o.customer.name }}
+
+                        </div>
+
+                        <div class="small text-muted">
+
+                            {{ o.customer.email }}
+
+                        </div>
+
+                    </td>
+
+                    <td class="text-end">
+
+                        <div class="fw-bold text-danger">
+
+                            ${{ "%.2f"|format(o.total_price) }}
+
+                        </div>
+
+                    </td>
+
+                    <td class="text-center">
+
+                        {% set status_colors = {
+                            'pending':'warning',
+                            'processing':'info',
+                            'shipping':'primary',
+                            'delivered':'success',
+                            'cancelled':'danger'
+                        } %}
+
+                        <span
+                            class="badge bg-{{ status_colors.get(o.status,'secondary') }}-subtle
+                                   text-{{ status_colors.get(o.status,'secondary') }}
+                                   px-3 py-2 rounded-pill text-capitalize">
+
+                            {{ o.status }}
+
+                        </span>
+
+                    </td>
+
+                    <td class="text-center">
+
+                        <a href="{{ url_for('admin.order_detail', order_id=o.id) }}"
+                           class="btn btn-light border rounded-pill px-3">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center py-5">
+
+                        <div class="text-muted">
+
+                            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+
+                            No recent orders found.
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
 </div>
+
+
+<!-- Style -->
+<style>
+
+.stat-card{
+    transition:all .25s ease;
+}
+
+.stat-card:hover{
+    transform:translateY(-5px);
+}
+
+.table tbody tr:hover{
+    background:#fafafa;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+// Revenue Chart
+const revenueCtx = document.getElementById(
+    'revenueChart'
+);
+
+new Chart(revenueCtx, {
+
+    type: 'line',
+
+    data: {
+
+        labels: [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun'
+        ],
+
+        datasets: [
+
+            {
+                label: 'Revenue',
+
+                data: [1200, 1800, 1500, 2600, 3200, 4500],
+
+                borderWidth: 3,
+
+                tension: 0.4,
+
+                fill: true
+            },
+
+            {
+                label: 'Customers',
+
+                data: [5, 10, 8, 15, 20, 28],
+
+                borderWidth: 3,
+
+                tension: 0.4
+            }
+
+        ]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+                position: 'top'
+            }
+
+        }
+
+    }
+
+});
+
+
+// Orders Chart
+const orderCtx = document.getElementById(
+    'orderChart'
+);
+
+new Chart(orderCtx, {
+
+    type: 'doughnut',
+
+    data: {
+
+        labels: [
+            'Pending',
+            'Processing',
+            'Shipping',
+            'Delivered'
+        ],
+
+        datasets: [{
+
+            data: [12, 19, 8, 25],
+
+            borderWidth: 0
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+                position: 'bottom'
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
 {% endblock %}
