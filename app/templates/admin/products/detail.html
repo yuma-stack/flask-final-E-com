@@ -1,98 +1,497 @@
 {% extends 'admin/base.html' %}
-{% block title %}Product #{{ product.id }}{% endblock %}
-{% block breadcrumb %}
-  <li class="breadcrumb-item"><a href="{{ url_for('admin.products') }}" class="text-decoration-none">Products</a></li>
-  <li class="breadcrumb-item active">{{ product.name }}</li>
+
+{% block title %}
+Product #{{ product.id }}
 {% endblock %}
 
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('admin.products') }}"
+       class="text-decoration-none">
+        Products
+    </a>
+</li>
+
+<li class="breadcrumb-item active">
+    {{ product.name }}
+</li>
+{% endblock %}
+
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h4 class="fw-bold mb-0">{{ product.name }}</h4>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('products.edit', product_id=product.id) }}"
-       class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-pencil me-1"></i>Edit</a>
-    <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary rounded-pill px-4">Back</a>
-  </div>
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+
+        <h3 class="fw-bold mb-1">
+            {{ product.name }}
+        </h3>
+
+        <p class="text-muted mb-0">
+            Product Management Detail
+        </p>
+
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <a href="{{ url_for('products.edit', product_id=product.id) }}"
+           class="btn btn-primary rounded-pill px-4 shadow-sm">
+
+            <i class="bi bi-pencil-square me-2"></i>
+
+            Edit Product
+
+        </a>
+
+        <a href="{{ url_for('admin.products') }}"
+           class="btn btn-outline-secondary rounded-pill px-4">
+
+            Back
+
+        </a>
+
+    </div>
+
 </div>
+
+
+<!-- Top Statistics -->
+<div class="row g-4 mb-4">
+
+    <!-- Price -->
+    <div class="col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <p class="text-muted small mb-1">
+                            Product Price
+                        </p>
+
+                        <h4 class="fw-bold text-danger mb-0">
+                            ${{ "%.2f"|format(product.price) }}
+                        </h4>
+
+                    </div>
+
+                    <div class="bg-danger-subtle text-danger rounded-circle p-3">
+
+                        <i class="bi bi-currency-dollar fs-4"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Stock -->
+    <div class="col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <p class="text-muted small mb-1">
+                            Stock Quantity
+                        </p>
+
+                        <h4 class="fw-bold mb-0">
+
+                            {{ product.stock }}
+
+                        </h4>
+
+                    </div>
+
+                    <div class="bg-primary-subtle text-primary rounded-circle p-3">
+
+                        <i class="bi bi-box-seam fs-4"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <p class="text-muted small mb-1">
+                            Product Status
+                        </p>
+
+                        <h5 class="fw-bold mb-0">
+
+                            {% if product.is_active %}
+
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </h5>
+
+                    </div>
+
+                    <div class="bg-success-subtle text-success rounded-circle p-3">
+
+                        <i class="bi bi-check-circle fs-4"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Category -->
+    <div class="col-md-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <p class="text-muted small mb-1">
+                            Category
+                        </p>
+
+                        <h5 class="fw-bold mb-0">
+
+                            {{ product.category.name if product.category else '—' }}
+
+                        </h5>
+
+                    </div>
+
+                    <div class="bg-warning-subtle text-warning rounded-circle p-3">
+
+                        <i class="bi bi-grid fs-4"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 
 <div class="row g-4">
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      {% if product.image_url %}
-        <img src="{{ url_for('static', filename=product.image_medium) if product.image_medium else product.image_url }}"
-             class="img-fluid rounded-3 mb-3" style="width:100%;object-fit:cover;max-height:220px"/>
-        <div class="d-flex gap-2 mb-3">
-          {% if product.image_small %}
-            <div class="text-center">
-              <img src="{{ url_for('static', filename=product.image_small) }}" class="rounded-2 border"
-                   style="width:50px;height:50px;object-fit:cover"/>
-              <div class="text-muted" style="font-size:.65rem">Small</div>
-            </div>
-          {% endif %}
-          {% if product.image_medium %}
-            <div class="text-center">
-              <img src="{{ url_for('static', filename=product.image_medium) }}" class="rounded-2 border"
-                   style="width:70px;height:70px;object-fit:cover"/>
-              <div class="text-muted" style="font-size:.65rem">Medium</div>
-            </div>
-          {% endif %}
-          {% if product.image_original %}
-            <div class="text-center">
-              <img src="{{ url_for('static', filename=product.image_original) }}" class="rounded-2 border"
-                   style="width:90px;height:90px;object-fit:cover"/>
-              <div class="text-muted" style="font-size:.65rem">Original</div>
-            </div>
-          {% endif %}
-        </div>
-      {% else %}
-        <div class="bg-light rounded-3 d-flex align-items-center justify-content-center mb-3"
-             style="height:180px"><i class="bi bi-image text-muted" style="font-size:3rem"></i></div>
-      {% endif %}
-      <h5 class="fw-bold">{{ product.name }}</h5>
-      <p class="text-muted small">{{ product.description or 'No description.' }}</p>
-    </div>
-  </div>
 
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
-      <h6 class="fw-bold mb-3">Details</h6>
-      {% for label, value in [
-        ('ID', '#'~product.id),
-        ('Price', '$'~"%.2f"|format(product.price)),
-        ('Stock', product.stock),
-        ('Category', product.category.name if product.category else '—'),
-        ('Status', 'Active' if product.is_active else 'Inactive'),
-        ('Created', product.created_at.strftime('%b %d, %Y')),
-      ] %}
-      <div class="d-flex justify-content-between small border-bottom pb-2 mb-2">
-        <span class="text-muted">{{ label }}</span>
-        <span class="fw-semibold">{{ value }}</span>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
+    <!-- Product Preview -->
+    <div class="col-lg-5">
 
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      <h6 class="fw-bold mb-3">Stock History</h6>
-      {% if stock_logs %}
-        <div style="max-height:300px;overflow-y:auto">
-          {% for log in stock_logs %}
-          <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2 small">
-            <div>
-              <span class="fw-semibold {{ 'text-success' if log.change > 0 else 'text-danger' }}">
-                {{ '%+d'|format(log.change) }}
-              </span>
-              <span class="text-muted ms-1">{{ log.reason or '—' }}</span>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+            <!-- Main Image -->
+            <div class="bg-light p-4 text-center">
+
+                {% if product.image_url %}
+
+                    <img
+                        src="{{ url_for('static', filename=product.image_medium) if product.image_medium else product.image_url }}"
+                        class="img-fluid rounded-4 shadow-sm"
+                        style="max-height:350px;object-fit:cover"
+                    >
+
+                {% else %}
+
+                    <div class="d-flex align-items-center justify-content-center"
+                         style="height:350px">
+
+                        <i class="bi bi-image text-muted"
+                           style="font-size:5rem"></i>
+
+                    </div>
+
+                {% endif %}
+
             </div>
-            <span class="text-muted">{{ log.created_at.strftime('%b %d') }}</span>
-          </div>
-          {% endfor %}
+
+            <!-- Gallery -->
+            <div class="card-body">
+
+                <h6 class="fw-bold mb-3">
+                    Image Sizes
+                </h6>
+
+                <div class="d-flex gap-3 flex-wrap">
+
+                    {% if product.image_small %}
+
+                    <div class="text-center">
+
+                        <img
+                            src="{{ url_for('static', filename=product.image_small) }}"
+                            class="rounded-3 border shadow-sm"
+                            style="width:70px;height:70px;object-fit:cover"
+                        >
+
+                        <div class="small text-muted mt-1">
+                            Small
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if product.image_medium %}
+
+                    <div class="text-center">
+
+                        <img
+                            src="{{ url_for('static', filename=product.image_medium) }}"
+                            class="rounded-3 border shadow-sm"
+                            style="width:90px;height:90px;object-fit:cover"
+                        >
+
+                        <div class="small text-muted mt-1">
+                            Medium
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if product.image_original %}
+
+                    <div class="text-center">
+
+                        <img
+                            src="{{ url_for('static', filename=product.image_original) }}"
+                            class="rounded-3 border shadow-sm"
+                            style="width:110px;height:110px;object-fit:cover"
+                        >
+
+                        <div class="small text-muted mt-1">
+                            Original
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
         </div>
-      {% else %}
-        <p class="text-muted small text-center py-3">No stock logs yet.</p>
-      {% endif %}
+
     </div>
-  </div>
+
+
+    <!-- Product Detail -->
+    <div class="col-lg-4">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-4">
+                    Product Information
+                </h5>
+
+                <!-- Product Info -->
+                <div class="border-bottom pb-3 mb-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Product ID
+                    </small>
+
+                    <div class="fw-semibold">
+                        #{{ product.id }}
+                    </div>
+
+                </div>
+
+                <div class="border-bottom pb-3 mb-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Product Name
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ product.name }}
+                    </div>
+
+                </div>
+
+                <div class="border-bottom pb-3 mb-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Description
+                    </small>
+
+                    <div class="text-muted small">
+
+                        {{ product.description or 'No description available.' }}
+
+                    </div>
+
+                </div>
+
+                <div class="border-bottom pb-3 mb-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Created Date
+                    </small>
+
+                    <div class="fw-semibold">
+
+                        {{ product.created_at.strftime('%b %d, %Y') }}
+
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <small class="text-muted d-block mb-1">
+                        Category
+                    </small>
+
+                    <div class="fw-semibold">
+
+                        {{ product.category.name if product.category else '—' }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Stock Logs -->
+    <div class="col-lg-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h5 class="fw-bold mb-0">
+                        Stock History
+                    </h5>
+
+                    <span class="badge bg-light text-dark">
+
+                        {{ stock_logs|length }}
+
+                    </span>
+
+                </div>
+
+                {% if stock_logs %}
+
+                <div style="max-height:500px;overflow-y:auto">
+
+                    {% for log in stock_logs %}
+
+                    <div class="border rounded-4 p-3 mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+
+                            <span class="fw-bold
+                                {{ 'text-success' if log.change > 0 else 'text-danger' }}">
+
+                                {{ '%+d'|format(log.change) }}
+
+                            </span>
+
+                            <small class="text-muted">
+
+                                {{ log.created_at.strftime('%b %d') }}
+
+                            </small>
+
+                        </div>
+
+                        <div class="small text-muted">
+
+                            {{ log.reason or 'No reason provided' }}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="text-center py-5">
+
+                    <i class="bi bi-clock-history text-muted"
+                       style="font-size:3rem"></i>
+
+                    <p class="small text-muted mt-3 mb-0">
+
+                        No stock history available.
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}

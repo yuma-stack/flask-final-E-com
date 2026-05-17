@@ -1,120 +1,435 @@
 {% extends 'base.html' %}
-{% block title %}My Cart – ShopKH{% endblock %}
-{% block content %}
-<div class="container py-5">
-  <h2 class="font-display fw-bold mb-5">
-    <i class="bi bi-cart3 me-2 text-danger"></i>Shopping Cart
-    <small class="fs-6 text-muted fw-normal ms-2">{{ items|length }} item(s)</small>
-  </h2>
-  {% if items %}
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-          <div class="card-body p-0">
-            <table class="table mb-0 align-middle">
-              <thead class="table-light">
-                <tr>
-                  <th class="px-4 py-3">Product</th>
-                  <th class="text-center">Quantity</th>
-                  <th class="text-end">Price</th>
-                  <th class="text-end">Subtotal</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in items %}
-                <tr>
-                  <td class="px-4 py-3">
-                    <div class="d-flex align-items-center gap-3">
-                      {% if item.product.image_small %}
-                        <img src="{{ url_for('static', filename=item.product.image_small) }}"
-                             class="rounded-3 shadow-sm" style="width:64px;height:64px;object-fit:cover"/>
-                      {% else %}
-                        <div class="rounded-3 bg-light d-flex align-items-center justify-content-center" style="width:64px;height:64px">
-                          <i class="bi bi-image text-muted"></i>
-                        </div>
-                      {% endif %}
-                      <div>
-                        <a href="{{ url_for('products.detail', product_id=item.product_id) }}"
-                           class="text-decoration-none text-dark fw-semibold">{{ item.product.name }}</a>
-                        {% if item.product.category %}
-                          <div class="small text-muted">{{ item.product.category.name }}</div>
-                        {% endif %}
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    <form action="{{ url_for('cart.update', item_id=item.id) }}" method="POST" class="d-flex justify-content-center">
-                      <div class="input-group" style="width:110px">
-                        <button class="btn btn-outline-secondary btn-sm qty-dec" type="button">−</button>
-                        <input type="number" name="quantity" class="form-control form-control-sm text-center qty-input"
-                               value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}"
-                               onchange="this.form.submit()"/>
-                        <button class="btn btn-outline-secondary btn-sm qty-inc" type="button">+</button>
-                      </div>
-                    </form>
-                  </td>
-                  <td class="text-end text-muted">${{ "%.2f"|format(item.product.price) }}</td>
-                  <td class="text-end fw-bold text-danger">${{ "%.2f"|format(item.subtotal()) }}</td>
-                  <td class="text-end pe-3">
-                    <form action="{{ url_for('cart.remove', item_id=item.id) }}" method="POST">
-                      <button type="submit" class="btn btn-link text-danger p-0"
-                              onclick="return confirm('Remove this item?')">
-                        <i class="bi bi-trash3"></i>
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="mt-3">
-          <a href="{{ url_for('products.list') }}" class="btn btn-outline-dark rounded-pill px-4">
-            <i class="bi bi-arrow-left me-1"></i>Continue Shopping
-          </a>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top:80px">
-          <h5 class="fw-bold mb-4">Order Summary</h5>
-          <div class="d-flex justify-content-between mb-2 text-muted small">
-            <span>Subtotal ({{ items|length }} items)</span><span>${{ "%.2f"|format(total) }}</span>
-          </div>
-          <div class="d-flex justify-content-between mb-2 text-muted small">
-            <span>Shipping</span><span class="text-success">Free</span>
-          </div>
-          <hr/>
-          <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
-            <span>Total</span><span class="text-danger">${{ "%.2f"|format(total) }}</span>
-          </div>
-          <a href="{{ url_for('orders.checkout') }}" class="btn btn-danger w-100 rounded-pill py-2 fw-semibold">
-            <i class="bi bi-lock me-2"></i>Proceed to Checkout
-          </a>
-          <p class="text-center small text-muted mt-3 mb-0">
-            <i class="bi bi-shield-check me-1"></i>Secure checkout
-          </p>
-        </div>
-      </div>
-    </div>
-  {% else %}
-    <div class="text-center py-5">
-      <div class="mb-4" style="font-size:5rem">🛒</div>
-      <h4 class="fw-bold">Your cart is empty</h4>
-      <p class="text-muted mb-4">Add some products to get started.</p>
-      <a href="{{ url_for('products.list') }}" class="btn btn-danger rounded-pill px-5 py-2">Start Shopping</a>
-    </div>
-  {% endif %}
-</div>
+
+{% block title %}
+My Cart – ShopKH
 {% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+
+        <h2 class="fw-bold m-0">
+
+            <i class="bi bi-cart3 me-2 text-danger"></i>
+
+            Shopping Cart
+
+            <small class="fs-6 text-muted fw-normal ms-2">
+                {{ items|length }} item(s)
+            </small>
+
+        </h2>
+
+        <a href="{{ url_for('products.list') }}"
+           class="btn btn-outline-dark rounded-pill px-4">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Continue Shopping
+
+        </a>
+
+    </div>
+
+    {% if items %}
+
+    <div class="row g-4">
+
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle mb-0">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th class="px-4 py-3">Product</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                    <th></th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in items %}
+
+                                <tr id="cart-row-{{ item.id }}">
+
+                                    <!-- Product -->
+                                    <td class="px-4 py-4">
+
+                                        <div class="d-flex align-items-center gap-3">
+
+                                            {% if item.product.image_small %}
+
+                                                <img
+                                                    src="{{ url_for('static', filename=item.product.image_small) }}"
+                                                    class="rounded-3 shadow-sm"
+                                                    style="width:70px;height:70px;object-fit:cover"
+                                                >
+
+                                            {% else %}
+
+                                                <div
+                                                    class="rounded-3 bg-light d-flex align-items-center justify-content-center"
+                                                    style="width:70px;height:70px">
+
+                                                    <i class="bi bi-image text-muted"></i>
+
+                                                </div>
+
+                                            {% endif %}
+
+                                            <div>
+
+                                                <a href="{{ url_for('products.detail', product_id=item.product_id) }}"
+                                                   class="text-dark text-decoration-none fw-semibold">
+
+                                                    {{ item.product.name }}
+
+                                                </a>
+
+                                                {% if item.product.category %}
+
+                                                <div class="small text-muted">
+
+                                                    {{ item.product.category.name }}
+
+                                                </div>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- Quantity -->
+                                    <td class="text-center">
+
+                                        <div class="input-group mx-auto"
+                                             style="width:120px">
+
+                                            <button
+                                                class="btn btn-outline-secondary qty-dec"
+                                                data-id="{{ item.id }}"
+                                                type="button">
+
+                                                −
+
+                                            </button>
+
+                                            <input
+                                                type="number"
+                                                class="form-control text-center qty-input"
+                                                value="{{ item.quantity }}"
+                                                min="1"
+                                                max="{{ item.product.stock }}"
+                                                data-id="{{ item.id }}"
+                                            >
+
+                                            <button
+                                                class="btn btn-outline-secondary qty-inc"
+                                                data-id="{{ item.id }}"
+                                                type="button">
+
+                                                +
+
+                                            </button>
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- Price -->
+                                    <td class="text-end text-muted">
+
+                                        ${{ "%.2f"|format(item.product.price) }}
+
+                                    </td>
+
+                                    <!-- Subtotal -->
+                                    <td class="text-end fw-bold text-danger subtotal-text">
+
+                                        ${{ "%.2f"|format(item.subtotal()) }}
+
+                                    </td>
+
+                                    <!-- Remove -->
+                                    <td class="text-end pe-4">
+
+                                        <button
+                                            class="btn btn-link text-danger remove-btn p-0"
+                                            data-id="{{ item.id }}">
+
+                                            <i class="bi bi-trash3 fs-5"></i>
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Summary -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top"
+                 style="top:90px">
+
+                <h5 class="fw-bold mb-4">
+                    Order Summary
+                </h5>
+
+                <div class="d-flex justify-content-between text-muted mb-2">
+
+                    <span>Subtotal</span>
+
+                    <span>
+                        ${{ "%.2f"|format(total) }}
+                    </span>
+
+                </div>
+
+                <div class="d-flex justify-content-between text-muted mb-2">
+
+                    <span>Shipping</span>
+
+                    <span class="text-success">
+                        Free
+                    </span>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+
+                    <span>Total</span>
+
+                    <span class="text-danger">
+                        ${{ "%.2f"|format(total) }}
+                    </span>
+
+                </div>
+
+                <a href="{{ url_for('orders.checkout') }}"
+                   class="btn btn-danger w-100 rounded-pill py-3 fw-semibold">
+
+                    <i class="bi bi-lock me-2"></i>
+
+                    Proceed to Checkout
+
+                </a>
+
+                <p class="text-center small text-muted mt-3 mb-0">
+
+                    <i class="bi bi-shield-check me-1"></i>
+
+                    Secure checkout
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+
+        <div class="mb-4">
+
+            <i class="bi bi-cart-x text-danger"
+               style="font-size:6rem"></i>
+
+        </div>
+
+        <h3 class="fw-bold mb-3">
+            Your cart is empty
+        </h3>
+
+        <p class="text-muted mb-4">
+
+            Add products to your cart and start shopping.
+
+        </p>
+
+        <a href="{{ url_for('products.list') }}"
+           class="btn btn-danger rounded-pill px-5 py-3">
+
+            Start Shopping
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
 {% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
-  document.querySelectorAll('.qty-dec').forEach(btn=>{
-    btn.addEventListener('click',()=>{const i=btn.nextElementSibling;if(parseInt(i.value)>0){i.value--;i.form.submit();}});
-  });
-  document.querySelectorAll('.qty-inc').forEach(btn=>{
-    btn.addEventListener('click',()=>{const i=btn.previousElementSibling;if(parseInt(i.value)<parseInt(i.max)){i.value++;i.form.submit();}});
-  });
+
+// Increase Quantity
+document.querySelectorAll('.qty-inc').forEach(btn => {
+
+    btn.addEventListener('click', () => {
+
+        const input = btn.previousElementSibling;
+
+        if(parseInt(input.value) < parseInt(input.max)){
+
+            input.value++;
+
+            updateCart(input.dataset.id, input.value);
+
+        }
+
+    });
+
+});
+
+
+// Decrease Quantity
+document.querySelectorAll('.qty-dec').forEach(btn => {
+
+    btn.addEventListener('click', () => {
+
+        const input = btn.nextElementSibling;
+
+        if(parseInt(input.value) > 1){
+
+            input.value--;
+
+            updateCart(input.dataset.id, input.value);
+
+        }
+
+    });
+
+});
+
+
+// Manual Change
+document.querySelectorAll('.qty-input').forEach(input => {
+
+    input.addEventListener('change', () => {
+
+        updateCart(input.dataset.id, input.value);
+
+    });
+
+});
+
+
+// AJAX Update Cart
+async function updateCart(itemId, quantity){
+
+    try {
+
+        const response = await fetch(`/cart/ajax/update/${itemId}`, {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                quantity: quantity
+            })
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            location.reload();
+
+        } else {
+
+            Swal.fire({
+                icon:'error',
+                title:'Oops',
+                text:data.message
+            });
+
+        }
+
+    } catch(error){
+
+        Swal.fire({
+            icon:'error',
+            title:'Server Error',
+            text:'Something went wrong'
+        });
+
+    }
+
+}
+
+
+// Remove Cart Item
+document.querySelectorAll('.remove-btn').forEach(btn => {
+
+    btn.addEventListener('click', async () => {
+
+        const result = await Swal.fire({
+
+            title: 'Remove Item?',
+            text: 'This product will be removed from cart.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: 'Remove'
+
+        });
+
+        if(result.isConfirmed){
+
+            window.location.href = `/cart/remove/${btn.dataset.id}`;
+
+        }
+
+    });
+
+});
+
 </script>
+
 {% endblock %}
